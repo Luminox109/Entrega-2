@@ -1,0 +1,66 @@
+<h1>Productos en Tiempo Real</h1>
+<p>Esta vista se actualiza automáticamente gracias a Websockets cuando se agrega o elimina un producto.</p>
+
+<div class="form-container">
+<form class="product-form" id="add-product-form">
+<h2>Añadir Nuevo Producto</h2>
+<input class="form-input" type="text" name="title" placeholder="Nombre del producto" required>
+<input class="form-input" type="number" name="price" placeholder="Precio del producto" required>
+<button class="form-button" type="submit">Agregar producto (Tiempo Real)</button>
+</form>
+</div>
+
+<div class="product-grid" id="product-list">
+{{#each products}}
+<div class="product-card">
+<div class="product-image-container">
+<img class="product-image" src="{{this.thumbnail}}" alt="Imagen de {{this.title}}" onerror="this.onerror=null;this.src='/img/icono.png';">
+</div>
+<h2 class="product-title">{{this.title}}</h2>
+<p class="product-id">ID: {{this.id}}</p>
+<h3 class="product-price">Precio: ${{this.price}}</h3>
+<button class="delete-product-btn" data-id="{{this.id}}">Eliminar</button>
+</div>
+{{/each}}
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+
+<script>
+const socket = io();
+const productListContainer = document.getElementById("product-list");
+const addProductForm = document.getElementById("add-product-form");
+
+addProductForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const title = event.target.title.value;
+    const price = event.target.price.value;
+    socket.emit("addProduct", { title, price });
+    event.target.reset();
+});
+
+productListContainer.addEventListener("click", (event) => {
+    if (event.target.classList.contains("delete-product-btn")) {
+        const id = event.target.dataset.id;
+        socket.emit("deleteProduct", id);
+    }
+});
+
+socket.on("updateProducts", products => {
+    let productListHTML = "";
+    products.forEach(product => {
+        productListHTML += `
+            <div class="product-card">
+                <div class="product-image-container">
+                    <img class="product-image" src="${product.thumbnail}" alt="Imagen de ${product.title}" onerror="this.onerror=null;this.src="/img/icono.png";">
+                </div>
+                <h2 class="product-title">${product.title}</h2>
+                <p class="product-id">ID: ${product.id}</p>
+                <h3 class="product-price">Precio: ${product.price}</h3>
+                <button class="delete-product-btn" data-id="${product.id}">Eliminar</button>
+            </div>
+        `;
+    });
+    productListContainer.innerHTML = productListHTML;
+});
+</script>

@@ -1,0 +1,14 @@
+[
+   {
+      "id": "d6c17a68-803e-4c55-b465-6bdf09edad3d",
+      "title": "Teclado Logitech G213",
+      "price": 120000,
+      "thumbnail": "/img/teclado.png"
+   },
+   {
+      "id": "3df2f5c9-9f6b-42e3-8702-c4caf4b046a1",
+      "title": "Mouse Genius DX-110",
+      "price": 15000,
+      "thumbnail": "/img/mouse.png"
+   }
+]
